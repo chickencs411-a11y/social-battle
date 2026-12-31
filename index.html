@@ -1303,16 +1303,7 @@ const AUTO_BANKS = [
           ],
           "ans": 2
         },
-        {
-          "q": "許多年後，當已裝設的太陽能板出現老舊、發電效率變差而面臨淘汰的問題時，我們將面臨哪一項難題？",
-          "options": [
-            "回收處理問題",
-            "核廢料處理問題",
-            "候鳥生存問題",
-            "噪音問題"
-          ],
-          "ans": 0
-        },
+        
         {
           "q": "小文家裝了智慧溫控系統，回家前冷氣就自動開啟，這屬於資訊科技的哪一種應用？",
           "options": [
@@ -1552,16 +1543,6 @@ const AUTO_BANKS = [
             "避免點擊來路不明的網址"
           ],
           "ans": 2
-        },
-        {
-          "q": "下列何者是電力供應不穩對服務業帶來的影響？",
-          "options": [
-            "農田灌溉系統無法運作",
-            "便利商店的冷藏設備因停電導致商品損壞",
-            "住家內的電器無法使用",
-            "捷運系統暫停行駛"
-          ],
-          "ans": 1
         }
       ],
       "normal": [
@@ -3424,7 +3405,7 @@ function scheduleBgmStep(step, t) {
   const note = (midi, dur, vol, type = "sine") => {
     const o = audioCtx.createOscillator(), g = audioCtx.createGain();
     o.type = type; o.frequency.setValueAtTime(BGM.m2f(midi), t);
-    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.setValueAtTime(0.001, t); g.gain.linearRampToValueAtTime(vol * 2.6, t + 0.008);
     g.gain.exponentialRampToValueAtTime(0.001, t + dur);
     o.connect(g); g.connect(bgmBus); o.start(t); o.stop(t + dur + 0.02);
   };
@@ -3432,7 +3413,7 @@ function scheduleBgmStep(step, t) {
   const chord = chords[Math.floor(step / 16) % 4];
   if (step % 8 === 0) note(chord[0], 0.22, 0.16, "triangle");
   if (step % 8 === 4) { note(chord[0] + 7, 0.18, 0.12, "triangle"); note(chord[1], 0.14, 0.05); note(chord[2], 0.14, 0.05); }
-  if (step % 4 === 2) triggerNoise(t, 0.025, "highpass", 7000, 0.035, bgmBus);
+  if (step % 4 === 2) triggerNoise(t, 0.025, "highpass", 7000, 0.09, bgmBus);
   const tune = [76,79,84,79, 76,0,72,0, 77,81,84,81, 77,0,81,0, 79,83,86,83, 79,77,74,0, 76,79,76,72, 74,0,72,0,
                 84,0,79,76, 79,0,76,0, 81,0,77,81, 84,0,81,0, 83,86,83,79, 74,0,79,0, 76,72,76,79, 84,0,0,0];
   const n = tune[Math.floor(step / 2) % tune.length];
@@ -7100,5 +7081,10 @@ function bossArena(C, cfg, ROLES) {
 @keyframes baDark { to { filter:brightness(.55); } }
 </style>
 <style>.cb-art svg { display:block; width:110px; height:110px; margin:0 auto 6px; filter:drop-shadow(0 0 10px #ff4d6d); }</style>
+<script>
+["pointerdown","touchend","keydown"].forEach(t => document.addEventListener(t, () => {
+  try { if (audioCtx && audioCtx.state !== "running") audioCtx.resume(); } catch (e) {}
+}, true));
+</script>
 </body>
 </html>
