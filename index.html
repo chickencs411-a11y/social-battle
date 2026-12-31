@@ -4958,7 +4958,7 @@ const FIREBASE_CONFIG = {
   authDomain: "battle-social-65502.firebaseapp.com",
   databaseURL: "https://battle-social-65502-default-rtdb.asia-southeast1.firebasedatabase.app",
   projectId: "battle-social-65502",
-  appId: "1:217889818867:web:7d438fe09a4bc675ad0f86",
+  appId: "1:217889818867:web:7d438fe09a4bc675ad0f86"
 };
 const msg = t => document.getElementById("netMsg").textContent = t;
 const send = e => net.ref && net.ref.child("ev").push({ ...e, from: net.me });
@@ -5783,9 +5783,9 @@ updateHud = function () {
    * 2～4 人組隊打魔王完整系統（單機AI＋Firebase連線房主權威）
    * ===================================================================== */
   const COOP_SCALE = {
-    2: { teamHp: 200, bossHp: 620, baseAtk: 22, mult: 0.62, bonusHeal: 0, label: "2人組（攻＋坦）" },
-    3: { teamHp: 300, bossHp: 840, baseAtk: 19, mult: 0.88, bonusHeal: 0, label: "3人組（攻＋坦＋補）" },
-    4: { teamHp: 400, bossHp: 1180, baseAtk: 19, mult: 1.15, bonusHeal: 0, label: "4人組（2攻＋坦＋補）" }
+    2: { teamHp: 200, bossHp: 850, baseAtk: 27, mult: 0.62, bonusHeal: 0, label: "2人組（攻＋坦）" },
+    3: { teamHp: 300, bossHp: 1150, baseAtk: 25, mult: 0.88, bonusHeal: 0, label: "3人組（攻＋坦＋補）" },
+    4: { teamHp: 400, bossHp: 1600, baseAtk: 25, mult: 1.15, bonusHeal: 0, label: "4人組（2攻＋坦＋補）" }
   };
 
   const COOP_ROLES = [
@@ -5815,13 +5815,13 @@ updateHud = function () {
     },
     {
       id: "sup_pharma", type: "sup", typeLabel: "輔助", name: "生技藥師", dmg: 15,
-      passive: "全隊回血8HP（危急低於40%回12HP）",
+      passive: "答對時自身大招能量額外+5（大招才能回血）",
       ultName: "全民免疫脈衝", ultDesc: "全隊回血+30HP＋免疫毒傷20秒",
       svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="52" r="36" fill="#06d6a0" stroke="#052b20" stroke-width="5"/><rect x="43" y="30" width="14" height="44" rx="4" fill="#fff"/><rect x="28" y="45" width="44" height="14" rx="4" fill="#fff"/></svg>`
     },
     {
       id: "sup_angel", type: "sup", typeLabel: "輔助", name: "公德小天使", dmg: 15,
-      passive: "全隊回血6HP＋全員+8大招能量",
+      passive: "全員+8大招能量（大招才能回血）",
       ultName: "暖心讓座光環", ultDesc: "全隊回血+20HP＋全員下次傷害×1.35",
       svg: `<svg viewBox="0 0 100 100"><circle cx="50" cy="54" r="34" fill="#52b788" stroke="#0b2e1d" stroke-width="5"/><ellipse cx="50" cy="18" rx="18" ry="5" fill="none" stroke="#ffd166" stroke-width="4.5"/><path d="M50,70 C34,58 32,42 42,40 C47,39 50,44 50,44 C50,44 53,39 58,40 C68,42 66,58 50,70 Z" fill="#ff8fa3" stroke="#fff" stroke-width="2.5"/></svg>`
     }
@@ -6043,6 +6043,7 @@ updateHud = function () {
   function renderCoopLobbyPickers() {
     document.getElementById("coopBossGrid").innerHTML = COOP_BOSSES.map(b => `
       <div class="coop-boss-card ${C.selectedBoss === b.id ? "selected" : ""}" onclick="COOP.pickBoss('${b.id}')">
+        <div class="cb-art">${typeof bossSvg === "function" ? bossArt(b.id) : ""}</div>
         <div class="coop-boss-head">
           <span class="coop-boss-name">${b.name}</span>
           <span class="coop-unit-tag">${b.unit}</span>
@@ -6545,14 +6546,11 @@ updateHud = function () {
       }
 
       if (role.id === "sup_pharma") {
-        const low = C.team.hp / C.team.maxHp < 0.4;
-        const heal = low ? 12 : 8;
-        healTeam(p, heal);
-        if (!p.isAI) tags.push(`💚+${heal}HP`);
+        p.energy = Math.min(100, p.energy + 5);
+        tags.push("⚡自身+5氣");
       } else if (role.id === "sup_angel") {
-        healTeam(p, 6);
         Object.values(C.players).forEach(ally => { ally.energy = Math.min(100, ally.energy + 8); });
-        tags.push(p.isAI ? "全員+8氣" : "💚+6HP＋全員+8氣");
+        tags.push("全員+8氣");
       }
 
       if (scale.bonusHeal > 0) {
@@ -6755,7 +6753,7 @@ updateHud = function () {
   }
 
   function aiEase() {
-    return Object.values(C.players).some(x => x.isAI && x.role.startsWith("sup")) ? 0.75 : 1;
+    return Object.values(C.players).some(x => x.isAI && x.role.startsWith("sup")) ? 0.85 : 1;
   }
 
   function currentShieldReduction() {
@@ -7016,7 +7014,7 @@ updateHud = function () {
 <script>
 const BOSS_LOOK = [["#ffbe0b","⚡"],["#00f5d4","💻"],["#b388ff","💔"],["#ff2e55","🍺"]];
 function bossSvg(color, mark) {
-  const k = "b" + color.slice(1), ink = 'stroke="#0a0614" stroke-width="4" stroke-linejoin="round"';
+  const k = "b" + color.slice(1) + "_" + (bossSerial = (window.bossSerial || 0) + 1), ink = 'stroke="#0a0614" stroke-width="4" stroke-linejoin="round"';
   const grad = (dark) => `<defs><radialGradient id="${k}" cx="40%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".25" stop-color="${color}"/><stop offset="1" stop-color="${dark}"/></radialGradient></defs>`;
   const f = `fill="url(#${k})"`, eye = (x, y) => `<path d="M${x-17} ${y-9} L${x+17} ${y+1} Q${x} ${y+17} ${x-17} ${y-9}Z" fill="#fff6a8" ${ink}/><circle cx="${x+1}" cy="${y+3}" r="5" fill="#d00020"/>`;
   const eyes = (y) => eye(80, y) + `<g transform="translate(200 0) scale(-1 1)">${eye(80, y)}</g>`;
@@ -7042,6 +7040,10 @@ function bossSvg(color, mark) {
   };
   return `<svg viewBox="0 0 200 200">${art[mark] || art["⚡"]}</svg>`;
 }
+var bossSerial = 0;
+function bossArt(id) { const i = Math.max(0, ["power", "hacker", "moral", "dui"].indexOf(id)); return bossSvg(...BOSS_LOOK[i]); }
+// 大廳第一次顯示時補上魔王圖像
+window.addEventListener("load", () => setTimeout(() => document.querySelectorAll("#coopBossGrid .cb-art").forEach((el, i) => { if (!el.innerHTML.trim()) el.innerHTML = bossSvg(...BOSS_LOOK[i]); }), 100));
 let baSeen = null;
 function baFx(text, from, to, ms = 380, delay = 0) {
   const box = document.getElementById("bossArena"), el = document.createElement("div"), b = box.getBoundingClientRect();
@@ -7097,5 +7099,6 @@ function bossArena(C, cfg, ROLES) {
 #coopScreen.fx-siren #bossArena { animation:coopSiren .55s infinite alternate; }
 @keyframes baDark { to { filter:brightness(.55); } }
 </style>
+<style>.cb-art svg { display:block; width:110px; height:110px; margin:0 auto 6px; filter:drop-shadow(0 0 10px #ff4d6d); }</style>
 </body>
 </html>
